@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tier List Life - The Cyber-Stoic Arena</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d0d16">
+    <style>
+        /* CSS RESET & STRICT GEOMETRY ENFORCEMENT */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            border-radius: 0px !important; /* Kỷ luật thị giác tuyệt đối: Không góc bo tròn */
+            font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* COLOR VARIABLES */
+        :root {
+            --bg-system: #0a0a0f;
+            --bg-card: #12121e;
+            --neon-primary: #00ffcc; /* Cyber Mint */
+            --neon-danger: #ff3366;  /* Crimson Pulse */
+            --neon-success: #00ff00;
+            
+            /* Tier Colors */
+            --tier-sss: #ff3366;
+            --tier-ss: #ff6600;
+            --tier-s: #ffcc00;
+            --tier-a: #00ffcc;
+            --tier-b: #33ccff;
+            --tier-c: #888899;
+            --tier-d: #444444;
+
+            --text-main: #e0e0e0;
+            --text-dim: #666680;
+            --border-thin: 1px solid #2a2a3e;
+        }
+
+        /* BASE STYLES */
+        body {
+            background-color: var(--bg-system);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; 
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        /* HEADER NAVIGATION */
+        header {
+            background-color: var(--bg-card);
+            border-bottom: 2px solid var(--neon-primary);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--neon-primary);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 5px rgba(0, 255, 204, 0.3);
+        }
+        .logo span { color: var(--text-main); }
+
+        nav { display: flex; gap: 10px; }
+
+        button.nav-btn {
+            background: transparent;
+            color: var(--text-dim);
+            border: 1px solid transparent;
+            padding: 10px 20px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        button.nav-btn:hover {
+            color: var(--neon-primary);
+            border: 1px solid var(--neon-primary);
+        }
+
+        button.nav-btn.active {
+            background-color: rgba(0, 255, 204, 0.1);
+            color: var(--neon-primary);
+            border: 1px solid var(--neon-primary);
+            box-shadow: inset 0 0 10px rgba(0, 255, 204, 0.2);
+        }
+
+        /* MAIN SPA CONTAINER */
+        main {
+            flex: 1;
+            position: relative;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .screen { display: none; animation: fadeIn 0.3s ease-in-out; height: 100%; }
+        .screen.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .screen-title {
+            color: var(--neon-primary);
+            border-left: 4px solid var(--neon-primary);
+            padding-left: 15px;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        /* COMMON MODULE STYLES */
+        .module-box {
+            background-color: var(--bg-card);
+            border: var(--border-thin);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        }
+
+        /* --- SCREEN 1: RANKING STYLES --- */
+        .status-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;}
+        .score-display { font-size: 32px; font-weight: 900; letter-spacing: 2px; color: var(--text-main); }
+        .rank-display { font-size: 40px; font-weight: 900; padding: 5px 20px; border: 2px solid; text-shadow: 0 0 10px; transition: all 0.5s ease; min-width: 80px; text-align: center; }
+        .progress-container { width: 100%; height: 20px; background-color: #050508; border: 1px solid #2a2a3e; position: relative; }
+        .progress-fill { height: 100%; width: 0%; transition: width 1s ease-in-out, background-color 0.5s ease; box-shadow: 0 0 10px; }
+        .progress-label { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); font-size: 10px; font-weight: bold; color: #fff; mix-blend-mode: difference; }
+
+        /* GIÁM SÁT CHỈ SỐ ĐA DIỆN (STATUS CORE MATRIX) CSS */
+        .core-monitor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .stat-monitor-card {
+            background-color: #0d0d16;
+            border: 1px solid #2a2a3e;
+            padding: 10px 12px;
+        }
+        .stat-monitor-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stat-monitor-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #050508;
+            border: 1px solid #1a1a2e;
+            position: relative;
+        }
+        .stat-monitor-fill-core {
+            height: 100%;
+            background-color: #33ccff; /* Màu xanh nước biển cho điểm Cốt lõi cố định */
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+        .stat-monitor-fill-phongdo {
+            height: 100%;
+            background-color: var(--neon-primary); /* Màu Cyber Mint cho điểm Phong độ trồi sụt */
+            position: absolute;
+            top: 0;
+        }
+        /* Hiệu ứng nhấp nháy phát sáng khi chạm trần phong độ */
+        .stat-max-cap {
+            animation: maxPulse 1.5s infinite alternate;
+            border-color: var(--neon-primary) !important;
+        }
+        @keyframes maxPulse {
+            from { box-shadow: 0 0 2px var(--neon-primary); }
+            to { box-shadow: 0 0 10px var(--neon-primary); }
+        }
+
+        .tier-row { display: flex; min-height: 90px; border-bottom: 1px solid #1a1a2e; background-color: #0d0d16; }
+        .tier-row:last-child { border-bottom: none; }
+        .tier-label { width: 100px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; color: var(--bg-system); border-right: 1px solid #000; }
+        .tier-label.sss { background-color: var(--tier-sss); }
+        .tier-label.ss { background-color: var(--tier-ss); }
+        .tier-label.s { background-color: var(--tier-s); }
+        .tier-label.a { background-color: var(--tier-a); }
+        .tier-label.b { background-color: var(--tier-b); }
+        .tier-label.c { background-color: var(--tier-c); color: #fff; }
+        .tier-label.d { background-color: var(--tier-d); color: #fff; }
+        .tier-dropzone { flex: 1; padding: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+        .avatar-card { background-color: #1a1a2e; border: 1px solid #33334d; width: 80px; height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+        .avatar-img { width: 40px; height: 40px; background-color: #33334d; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; margin-bottom: 5px; color: #fff; overflow: hidden; }
+        .avatar-img img { width: 100%; height: 100%; object-fit: cover; }
+        .avatar-name { font-size: 10px; text-transform: uppercase; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; padding: 0 2px;}
+        .avatar-score { font-size: 11px; font-weight: bold; color: var(--text-dim); }
+        .avatar-card.is-user { border: 2px solid var(--neon-primary); box-shadow: 0 0 10px rgba(0, 255, 204, 0.6); animation: userPulse 2s infinite; }
+        .avatar-card.is-user .avatar-score { color: var(--neon-primary); }
+        @keyframes userPulse { 0% { box-shadow: 0 0 5px var(--neon-primary); } 50% { box-shadow: 0 0 15px var(--neon-primary); } 100% { box-shadow: 0 0 5px var(--neon-primary); } }
+
+        .habit-header { color: var(--neon-primary); border-left: 4px solid var(--neon-primary); padding-left: 15px; margin-bottom: 15px; font-size: 18px; display: flex; justify-content: space-between; align-items: center; text-transform: uppercase; font-weight: bold;}
+        .habit-list { display: flex; flex-direction: column; gap: 10px; }
+        .habit-item { display: flex; align-items: center; justify-content: space-between; background-color: #0d0d16; border: 1px solid #1a1a2e; padding: 10px 15px; }
+        .habit-item.good { border-left: 3px solid var(--neon-primary); }
+        .habit-item.bad { border-left: 3px solid var(--neon-danger); }
+        .habit-info { flex: 1; }
+        .habit-title { font-weight: 600; font-size: 14px; margin-bottom: 4px;}
+        .habit-meta { font-size: 11px; color: var(--text-dim); }
+        .habit-meta span.active-streak { color: var(--neon-primary); font-weight: bold; }
+        .habit-meta span.bad-streak { color: var(--neon-danger); font-weight: bold; }
+
+        .habit-checkbox { width: 24px; height: 24px; appearance: none; background-color: #1a1a2e; border: 2px solid #33334d; cursor: pointer; position: relative; outline: none; transition: all 0.2s; }
+        .habit-checkbox:checked { background-color: var(--neon-primary); border-color: var(--neon-primary); }
+        .habit-item.bad .habit-checkbox:checked { background-color: var(--neon-danger); border-color: var(--neon-danger); }
+
+        .action-btn { width: 100%; padding: 15px; background-color: transparent; border: 1px solid var(--neon-primary); color: var(--neon-primary); font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; transition: all 0.3s; margin-top: 15px; }
+        .action-btn:hover { background-color: rgba(0, 255, 204, 0.1); box-shadow: inset 0 0 15px rgba(0, 255, 204, 0.3); }
+
+        /* --- SCREEN 2: QUẢN LÝ PHONG ĐỘ STYLES --- */
+        .form-group { margin-bottom: 15px; display: flex; flex-direction: column; width: 100%; }
+        .form-row { display: flex; gap: 20px; }
+        label { font-size: 12px; font-weight: bold; text-transform: uppercase; color: var(--text-dim); margin-bottom: 5px; letter-spacing: 1px; }
+        input[type="text"], input[type="number"], select { background-color: #050508; border: 1px solid #2a2a3e; color: var(--text-main); padding: 12px; font-size: 14px; outline: none; transition: all 0.3s; }
+        input:focus, select:focus { border-color: var(--neon-primary); box-shadow: 0 0 5px rgba(0, 255, 204, 0.3); }
+        .text-neon-primary { color: var(--neon-primary); }
+        .text-neon-danger { color: var(--neon-danger); }
+
+        /* INPUT FILE STYLES */
+        input[type="file"] { background-color: #0d0d16; border: 1px solid #2a2a3e; color: var(--text-main); padding: 8px; width: 100%; cursor: pointer; font-size: 13px; outline: none; transition: all 0.3s;}
+        input[type="file"]:focus, input[type="file"]:hover { border-color: var(--neon-primary); }
+        input[type="file"]::-webkit-file-upload-button { background-color: #1a1a2e; border: 1px solid var(--neon-primary); color: var(--neon-primary); padding: 6px 12px; text-transform: uppercase; font-weight: bold; font-size: 11px; cursor: pointer; margin-right: 15px; transition: all 0.2s; border-radius: 0; }
+        input[type="file"]::-webkit-file-upload-button:hover { background-color: var(--neon-primary); color: var(--bg-system); box-shadow: 0 0 10px var(--neon-primary); }
+
+        .impact-matrix { border: var(--border-thin); background-color: #0d0d16; padding: 15px; margin-top: 5px; }
+        .matrix-header { display: flex; font-size: 11px; text-transform: uppercase; font-weight: bold; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #2a2a3e;}
+        .matrix-row { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1a1a2e; padding: 8px 0; }
+        .matrix-row:last-child { border-bottom: none; }
+        .matrix-col-area { width: 30%; font-size: 13px; font-weight: bold; color: var(--text-main); }
+        .matrix-col-input { width: 32%; }
+        .matrix-col-input input { width: 100%; text-align: center; padding: 8px; font-weight: bold; }
+        .matrix-header .h-area { width: 30%; }
+        .matrix-header .h-val1 { width: 32%; text-align: center; }
+        .matrix-header .h-val2 { width: 32%; text-align: center; }
+
+        .btn-submit { background-color: rgba(0, 255, 204, 0.1); border: 1px solid var(--neon-primary); color: var(--neon-primary); padding: 15px 20px; font-weight: bold; letter-spacing: 2px; cursor: pointer; text-transform: uppercase; transition: all 0.2s; width: 100%; margin-top: 15px;}
+        .btn-submit:hover { background-color: var(--neon-primary); color: var(--bg-system); box-shadow: 0 0 15px var(--neon-primary); }
+
+        .quest-card { background-color: var(--bg-card); border: 1px solid #2a2a3e; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .quest-card.good { border-left: 4px solid var(--neon-primary); }
+        .quest-card.bad { border-left: 4px solid var(--neon-danger); }
+        .quest-card-details h4 { margin-bottom: 5px; font-size: 16px; color: var(--text-main); text-transform: uppercase; }
+        .quest-card-meta { font-size: 12px; color: var(--text-dim); margin-bottom: 8px; font-weight: bold; }
+        .quest-card-stats { font-size: 12px; display: flex; flex-direction: column; gap: 5px; line-height: 1.5; }
+        .btn-delete { background: transparent; border: 1px solid var(--neon-danger); color: var(--neon-danger); padding: 8px 15px; font-size: 12px; font-weight: bold; cursor: pointer; text-transform: uppercase; transition: all 0.2s; height: fit-content; }
+        .btn-delete:hover { background-color: var(--neon-danger); color: #fff; box-shadow: 0 0 10px var(--neon-danger); }
+
+        /* --- SCREEN 3: CHỈ SỐ CỐT LÕI (CORE STATS) STYLES --- */
+        .core-grid { display: flex; flex-direction: column; gap: 20px; }
+        .level-row { display: flex; gap: 15px; padding: 15px; border: 1px solid #1a1a2e; background-color: #0d0d16; cursor: pointer; transition: all 0.2s ease; margin-bottom: 5px; }
+        .level-row:last-child { margin-bottom: 0; }
+        .level-row:hover { border-color: #33334d; background-color: #12121e; }
+        .level-row.active { border-color: var(--neon-primary); background-color: rgba(0, 255, 204, 0.05); box-shadow: 0 0 15px rgba(0, 255, 204, 0.15) inset; }
+        
+        .level-radio { width: 20px; height: 20px; border: 2px solid #33334d; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 3px; transition: all 0.2s ease; }
+        .level-row.active .level-radio { border-color: var(--neon-primary); background-color: var(--neon-primary); box-shadow: 0 0 8px var(--neon-primary); }
+        
+        .level-content { display: flex; flex-direction: column; gap: 5px; }
+        .level-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
+        .level-row.active .level-title { color: var(--neon-primary); text-shadow: 0 0 5px rgba(0,255,204,0.3); }
+        .level-desc { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+        .level-row.active .level-desc { color: #aaaaaa; }
+
+        /* --- SCREEN 4: NPC ROSTER STYLES --- */
+        .npc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 15px;
+        }
+        .npc-card {
+            background-color: #0d0d16;
+            border: 1px solid #2a2a3e;
+            padding: 15px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 15px;
+            align-items: center;
+            width: 100%;
+            box-sizing: border-box;
+            transition: all 0.3s;
+        }
+        .npc-card:hover { border-color: #555570; box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.05); }
+        
+        .npc-card-left { display: flex; align-items: center; gap: 15px; overflow: hidden; }
+        .npc-avatar-preview {
+            width: 45px;
+            height: 45px;
+            background-color: #1a1a2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: #fff;
+            overflow: hidden;
+            border: 1px solid #33334d;
+            flex-shrink: 0;
+        }
+        .npc-avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .npc-info { display: flex; flex-direction: column; gap: 5px; overflow: hidden;}
+        .npc-info h4 { 
+            font-size: 14px; color: var(--text-main); text-transform: uppercase; letter-spacing: 1px; 
+            margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; 
+        }
+        .npc-score { font-size: 12px; font-weight: bold; color: var(--text-dim); }
+
+        .npc-card-actions { display: flex; gap: 8px; flex-shrink: 0; }
+        .btn-edit-npc { background: transparent; border: 1px solid var(--neon-primary); color: var(--neon-primary); padding: 8px 15px; font-size: 12px; font-weight: bold; cursor: pointer; text-transform: uppercase; transition: all 0.2s; height: fit-content; }
+        .btn-edit-npc:hover { background-color: var(--neon-primary); color: var(--bg-system); box-shadow: 0 0 10px var(--neon-primary); }
+        .btn-delete-npc { background: transparent; border: 1px solid var(--neon-danger); color: var(--neon-danger); padding: 8px 15px; font-size: 12px; font-weight: bold; cursor: pointer; text-transform: uppercase; transition: all 0.2s; height: fit-content; }
+        .btn-delete-npc:hover { background-color: var(--neon-danger); color: #fff; box-shadow: 0 0 10px var(--neon-danger); }
+
+        /* SYSTEM MONITOR */
+        #system-monitor { height: 180px; background-color: #050508; border-top: 1px solid #2a2a3e; padding: 15px; font-family: "Courier New", Courier, monospace; font-size: 13px; overflow-y: auto; color: #888899; }
+        .log-entry { margin-bottom: 5px; line-height: 1.4; }
+        .log-time { color: #555566; margin-right: 10px; }
+        .log-info { color: var(--text-main); }
+        .log-success { color: var(--neon-primary); }
+        .log-danger { color: var(--neon-danger); font-weight: bold; }
+        .log-warning { color: var(--tier-s); }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-system); }
+        ::-webkit-scrollbar-thumb { background: #2a2a3e; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--neon-primary); }
+/* --- TỐI ƯU HÓA MOBILE (RESPONSIVE) --- */
+@media (max-width: 600px) {
+    header { padding: 10px; }
+    .logo { font-size: 18px; }
+    nav { gap: 5px; flex-wrap: wrap; justify-content: center; }
+    button.nav-btn { padding: 8px 10px; font-size: 11px; }
+    
+    .status-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .score-display { font-size: 24px; }
+    .rank-display { font-size: 18px; min-width: 120px; }
+
+    .tier-label { width: 50px; font-size: 16px; }
+    .avatar-card { width: 50px; height: 50px; padding: 3px; }
+    
+    .form-row, .npc-card { grid-template-columns: 1fr; display: flex; flex-direction: column; }
+    .npc-card-actions { width: 100%; justify-content: space-between; }
+    
+    .core-monitor-grid { grid-template-columns: 1fr; }
+}
+    </style>
+</head>
+<body>
+
+    <header id="sys-header">
+        <div class="logo">TierList<span>.Life</span></div>
+        <nav>
+            <button class="nav-btn active" data-target="screen-arena">Ranking</button>
+            <button class="nav-btn" data-target="screen-habits">Q.Lý Phong Độ</button>
+            <button class="nav-btn" data-target="screen-core">Chỉ Số Cốt Lõi</button>
+            <button class="nav-btn" data-target="screen-npc">Q.Lý Danh Sách</button>
+        </nav>
+    </header>
+
+    <main id="sys-main">
+        
+        <section id="screen-arena" class="screen active">
+            <div class="module-box status-bar">
+                <div class="status-header">
+                    <div>
+                        <div style="font-size: 12px; color: var(--text-dim); letter-spacing: 1px;">TỔNG ĐIỂM (TOTAL SCORE)</div>
+                        <div class="score-display" id="user-total-score">ĐANG TẢI...</div>
+                    </div>
+                    <div class="rank-display" id="user-current-rank" style="color: var(--text-dim); border-color: var(--text-dim);">?</div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-fill" id="progress-bar-fill"></div>
+                    <div class="progress-label">HARD CAP: 1000</div>
+                </div>
+                
+                <div class="core-monitor-grid" id="core-monitor-container"></div>
+            </div>
+
+            <div class="module-box tier-list-wrapper">
+                <div class="tier-row"><div class="tier-label sss">SSS</div><div class="tier-dropzone" id="zone-sss"></div></div>
+                <div class="tier-row"><div class="tier-label ss">SS</div><div class="tier-dropzone" id="zone-ss"></div></div>
+                <div class="tier-row"><div class="tier-label s">S</div><div class="tier-dropzone" id="zone-s"></div></div>
+                <div class="tier-row"><div class="tier-label a">A</div><div class="tier-dropzone" id="zone-a"></div></div>
+                <div class="tier-row"><div class="tier-label b">B</div><div class="tier-dropzone" id="zone-b"></div></div>
+                <div class="tier-row"><div class="tier-label c">C</div><div class="tier-dropzone" id="zone-c"></div></div>
+                <div class="tier-row"><div class="tier-label d">D</div><div class="tier-dropzone" id="zone-d"></div></div>
+            </div>
+
+            <div class="module-box habit-section">
+                <div class="habit-header">CHIẾN LƯỢC PHONG ĐỘ (DAILY QUESTS)</div>
+                <div class="habit-list" id="daily-habits-container"></div>
+                <button class="action-btn" id="btn-next-day">BƯỚC SANG NGÀY MỚI</button>
+            </div>
+        </section>
+
+        <section id="screen-habits" class="screen">
+            <h2 class="screen-title">Quản Lý Kỷ Luật Hệ Thống</h2>
+            
+            <div class="module-box">
+                <div class="habit-header" style="font-size: 16px; margin-bottom: 20px;">Thiết lập Quest Tác Động Đa Chiều</div>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>Tên Quest (Thói quen / Hành động)</label>
+                        <input type="text" id="quest-name" placeholder="VD: Tập Calisthenics 30p, Học tiếng Trung...">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Phân Loại Kỷ Luật</label>
+                        <select id="quest-type">
+                            <option value="good">TỐT - Cần Rèn luyện</option>
+                            <option value="bad">XẤU - Cần Cai nghiện</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label id="lbl-target-bonus" class="text-neon-primary">Số ngày liên tiếp thực hiện để THƯỞNG</label>
+                        <input type="number" id="streak-target-bonus" value="7" min="1">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label id="lbl-target-penalty" class="text-neon-danger">Số ngày liên tiếp lười để PHẠT</label>
+                        <input type="number" id="streak-target-penalty" value="3" min="1">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Bảng Thiết Lập Điểm Số (Nhập 0 nếu không tác động)</label>
+                    <div class="impact-matrix">
+                        <div class="matrix-header">
+                            <div class="h-area">Lĩnh Vực</div>
+                            <div class="h-val1 text-neon-primary" id="col-head-1">Thưởng Chuỗi (7 ngày) [+]</div>
+                            <div class="h-val2 text-neon-danger" id="col-head-2">Phạt Bỏ Lỡ (3 ngày) [-]</div>
+                        </div>
+                        <div class="matrix-row" data-area="tri_tue"><div class="matrix-col-area">Trí tuệ</div><div class="matrix-col-input"><input type="number" class="val-1" value="0" min="0"></div><div class="matrix-col-input"><input type="number" class="val-2" value="0" min="0"></div></div>
+                        <div class="matrix-row" data-area="cong_cu"><div class="matrix-col-area">Công cụ</div><div class="matrix-col-input"><input type="number" class="val-1" value="0" min="0"></div><div class="matrix-col-input"><input type="number" class="val-2" value="0" min="0"></div></div>
+                        <div class="matrix-row" data-area="ky_luat"><div class="matrix-col-area">Kỷ luật</div><div class="matrix-col-input"><input type="number" class="val-1" value="0" min="0"></div><div class="matrix-col-input"><input type="number" class="val-2" value="0" min="0"></div></div>
+                        <div class="matrix-row" data-area="the_chat"><div class="matrix-col-area">Thể chất</div><div class="matrix-col-input"><input type="number" class="val-1" value="0" min="0"></div><div class="matrix-col-input"><input type="number" class="val-2" value="0" min="0"></div></div>
+                        <div class="matrix-row" data-area="ngoai_giao"><div class="matrix-col-area">Ngoại giao</div><div class="matrix-col-input"><input type="number" class="val-1" value="0" min="0"></div><div class="matrix-col-input"><input type="number" class="val-2" value="0" min="0"></div></div>
+                        <div class="matrix-row" data-area="tinh_than"><div class="matrix-col-area">Tinh thần</div><div class="matrix-col-input"><input type="number" class="val-1" value="0" min="0"></div><div class="matrix-col-input"><input type="number" class="val-2" value="0" min="0"></div></div>
+                    </div>
+                </div>
+                <button id="btn-add-quest" class="btn-submit">KHỞI TẠO KỶ LUẬT</button>
+            </div>
+
+            <div class="module-box" style="background: transparent; border: none; padding: 0; box-shadow: none;">
+                <div class="habit-header" style="font-size: 16px; margin-bottom: 15px;">Hệ Thống Quest Hiện Tại</div>
+                <div class="habit-list" id="manage-habits-container"></div>
+            </div>
+        </section>
+
+        <section id="screen-core" class="screen">
+            <h2 class="screen-title">Ma Trận Chỉ Số Cốt Lõi (Core Stats Matrix)</h2>
+
+            <div class="module-box">
+                <div class="habit-header" style="font-size: 16px; margin-bottom: 15px;">Khai Báo Hình Ảnh Bản Thể (User Avatar)</div>
+                <div class="form-group">
+                    <label>Tải ảnh đại diện của bạn từ thiết bị (Khuyên dùng ảnh vuộng, dưới 1MB)</label>
+                    <input type="file" id="user-avatar-upload" accept="image/png, image/jpeg, image/webp">
+                </div>
+                <button id="btn-update-user-avatar" class="btn-submit">CẬP NHẬT AVATAR BẢN THỂ</button>
+            </div>
+
+            <div style="background: transparent; border: none; padding: 0; box-shadow: none;">
+                <p style="color: var(--text-dim); margin-bottom: 20px; font-size: 13px; line-height: 1.5;">
+                    [KHAI BÁO CỐT LÕI] Quản lý đẳng cấp thực chứng. Các chỉ số tại đây là giá trị cốt lõi cố định, 
+                    không bị hao hụt bởi thời gian mà chỉ thay đổi khi bạn thực sự đạt được sự Đột phá ở thực tại.
+                </p>
+                <div class="core-grid" id="core-stats-container">
+                    </div>
+            </div>
+        </section>
+
+        <section id="screen-npc" class="screen">
+            <h2 class="screen-title">Quản Lý Danh Sách Rào Cản (NPC Roster)</h2>
+            
+            <div class="module-box">
+                <div class="habit-header" style="font-size: 16px; margin-bottom: 20px;">Khóa Vị Trí / Cập Nhật NPC</div>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>Tên Đấu Thủ / Bạn Bè</label>
+                        <input type="text" id="npc-name" placeholder="VD: Boss Trí Tuệ, Thằng Bạn Thân...">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Điểm Số Khóa Cứng (0 - 1000)</label>
+                        <input type="number" id="npc-score" placeholder="VD: 850" min="0" max="1000">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Tải Ảnh Đại Diện Từ Thiết Bị (Bỏ trống nếu muốn dùng tên viết tắt)</label>
+                    <input type="file" id="npc-avatar-upload" accept="image/png, image/jpeg, image/webp">
+                </div>
+                <button id="btn-add-npc" class="btn-submit">KHÓA VỊ TRÍ NPC</button>
+            </div>
+
+            <div class="module-box" style="background: transparent; border: none; padding: 0; box-shadow: none;">
+                <div class="habit-header" style="font-size: 16px; margin-bottom: 15px;">Hệ Thống Rào Cản Hiện Tại</div>
+                <div class="npc-grid" id="manage-npc-container">
+                    </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer id="system-monitor"></footer>
+
+    <script>
+        // --- GLOBAL VARIABLES ---
+        window.editingNpcId = null;
+
+        // --- SYSTEM LOGGER ---
+        const monitor = document.getElementById('system-monitor');
+        function sysLog(message, type = 'info') {
+            const now = new Date();
+            const timeString = now.toTimeString().split(' ')[0] + '.' + String(now.getMilliseconds()).padStart(3, '0');
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            logEntry.innerHTML = `<span class="log-time">[${timeString}]</span><span class="log-${type}">${message}</span>`;
+            monitor.appendChild(logEntry);
+            monitor.scrollTop = monitor.scrollHeight;
+        }
+
+        // --- UTILS: FILE TO BASE64 ---
+        function convertToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // --- SPA NAVIGATION ---
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const screens = document.querySelectorAll('.screen');
+        navButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const targetId = e.target.getAttribute('data-target');
+                screens.forEach(s => s.classList.remove('active'));
+                navButtons.forEach(b => b.classList.remove('active'));
+                document.getElementById(targetId).classList.add('active');
+                e.target.classList.add('active');
+            });
+        });
+
+        // --- CONSTANTS & CONFIGS ---
+        const RANK_THRESHOLDS = [
+            { rank: 'SSS', min: 971, max: 1000, color: 'var(--tier-sss)' },
+            { rank: 'SS', min: 901, max: 970, color: 'var(--tier-ss)' },
+            { rank: 'S', min: 801, max: 900, color: 'var(--tier-s)' },
+            { rank: 'A', min: 651, max: 800, color: 'var(--tier-a)' },
+            { rank: 'B', min: 501, max: 650, color: 'var(--tier-b)' },
+            { rank: 'C', min: 351, max: 500, color: 'var(--tier-c)' },
+            { rank: 'D', min: 0, max: 350, color: 'var(--tier-d)' }
+        ];
+
+        const AREA_CAPS = {
+            tri_tue: { name: 'Chuyên môn & Trí tuệ', core: 140, phong_do: 60 },
+            cong_cu: { name: 'Công cụ bổ trợ', core: 140, phong_do: 60 },
+            ky_luat: { name: 'Ý chí & Kỷ luật', core: 105, phong_do: 45 },
+            the_chat: { name: 'Sức khỏe & Thể chất', core: 105, phong_do: 45 },
+            ngoai_giao: { name: 'Ngoại giao & Mối quan hệ', core: 105, phong_do: 45 },
+            tinh_than: { name: 'Định tâm & Tinh thần', core: 105, phong_do: 45 }
+        };
+        const AREA_KEYS = Object.keys(AREA_CAPS);
+
+        // --- BỘ DỮ LIỆU TIÊU CHÍ THỰC CHỨNG 10 CẤP ĐỘ ---
+        const CORE_DESCRIPTIONS = {
+            tri_tue: [
+                { level: 1, points: 10, title: 'Kẻ ngoại đạo', desc: 'Chỉ có kiến thức đại chúng, dễ bị dắt mũi bởi tin tức bề nổi, chưa từng tự nghiên cứu tài liệu chuyên ngành.' },
+                { level: 2, points: 20, title: 'Người học việc', desc: 'Đang tích lũy kiến thức nền tảng, biết tra cứu cơ bản nhưng chưa có khả năng kết nối dữ liệu thực tế.' },
+                { level: 3, points: 30, title: 'Thợ học nghề', desc: 'Nắm vững lý thuyết cơ bản, xử lý được case study đơn giản hoặc giấy tờ hành chính cơ bản dưới sự chỉ dẫn chi tiết từng bước.' },
+                { level: 4, points: 45, title: 'Chiến binh độc lập', desc: 'Tự mình xử lý một công việc chuyên môn từ đầu đến cuối mà không cần giám sát liên tục (soạn hợp đồng thông thường, viết bài nghiên cứu chuẩn chỉnh).' },
+                { level: 5, points: 60, title: 'Chuyên gia xử lý biến cố', desc: 'Khả năng ứng biến ngoài quy trình, kết hợp đối chiếu chéo nhiều nguồn dữ liệu (văn bản luật khác nhau) để tìm giải pháp tối ưu.' },
+                { level: 6, points: 80, title: 'Người phản biện sắc bén', desc: 'Tư duy phản biện cực cao, tách biệt cảm xúc và lý trí khi tranh luận, bẻ gãy lập luận bằng bằng chứng rạch ròi.' },
+                { level: 7, points: 90, title: 'Nhà chiến lược', desc: 'Đã có sản phẩm trí tuệ hoặc thành tựu được công nhận rộng rãi (đạt giải NCKH cấp trường/thành phố, hoặc là nhân sự cốt cán được sếp tin tưởng).' },
+                { level: 8, points: 120, title: 'Chuyên gia kiến tạo hệ thống', desc: 'Tự tạo ra quy trình, hệ thống hoặc viết ra các công trình nghiên cứu mang tính lý luận chuyên sâu (luận văn xuất sắc, tham luận hội thảo quốc gia).' },
+                { level: 9, points: 130, title: 'Bậc thầy tư duy độc lập', desc: 'Phát hiện điểm mờ, lỗ hổng pháp lý hoặc tri thức mà số đông bỏ qua, đưa ra giải pháp lật ngược thế cờ.' },
+                { level: 10, points: 140, title: 'Đỉnh phong trí tuệ', desc: 'Trình độ mang tính dẫn dắt thị trường, tham gia soạn thảo đóng góp sửa đổi luật tầm quốc gia, vũ khí rèn giũa qua hàng vạn giờ thực chiến.' }
+            ],
+            cong_cu: [
+                { level: 1, points: 10, title: 'Kẻ tàn phế kỹ năng', desc: 'Mất gốc ngoại ngữ, mù công nghệ, tài chính rỗng tuếch chi tiêu theo cảm xúc.' },
+                { level: 2, points: 20, title: 'Người dùng phổ thông', desc: 'Tiếng Anh bồi bập bõm, biết dùng Word/PPT văn phòng cơ bản, tài chính thụ động trong thẻ chưa biết đầu tư.' },
+                { level: 3, points: 30, title: 'Tân binh thức tỉnh', desc: 'Tiếng Anh trung cấp (TOEIC 500-600), tự cài lại Win, dọn rác hệ thống, bắt đầu ghi chép chi tiêu có quỹ tiết kiệm nhỏ.' },
+                { level: 4, points: 45, title: 'Thợ lành nghề', desc: 'Tiếng Anh khá (TOEIC 700-800), biết dùng AI hỗ trợ tóm tắt tài liệu, tự nâng cấp phần cứng (lắp SSD, thay RAM), bắt đầu tìm hiểu Crypto/Chứng khoán.' },
+                { level: 5, points: 60, title: 'Chuyên viên tối ưu hóa', desc: 'Tiếng Anh thành thạo (TOEIC 850, đọc văn bản pháp lý nước ngoài) HOẶC phản xạ tốt 100 câu tiếng Trung giao tiếp. Biết dùng Prompt Engineering nâng cao, biết hold Bitcoin dài hạn và dùng Trailing Stop trên Binance.' },
+                { level: 6, points: 80, title: 'Kẻ dẫn trước công nghệ', desc: 'Ngoại ngữ cao (TOEIC 900+ / IELTS 7.0+), dùng automation tools/script để giải phóng 50% sức lao động, quản lý dòng tiền chặt chẽ không bị FOMO.' },
+                { level: 7, points: 100, title: 'Chuyên gia đa năng', desc: 'Thành thạo đồng thời 2 ngoại ngữ (Tiếng Anh chuyên ngành Luật lưu loát + Tiếng Trung thương mại tốt), tự xây dựng ứng dụng web offline phục vụ công việc, tài chính vững chắc.' },
+                { level: 8, points: 120, title: 'Kiến trúc sư công cụ', desc: 'Sử dụng ngoại ngữ như người bản xứ trong đàm phán quốc tế, tùy biến sâu mô hình dữ liệu lớn phục vụ nghiên cứu pháp lý, làm chủ đòn bẩy tài chính đa kênh.' },
+                { level: 9, points: 130, title: 'Bậc thầy tích hợp', desc: 'Kết hợp Ngoại ngữ, Công nghệ và Tài chính tạo ra cỗ máy tự vận hành sinh dòng tiền hoặc giá trị tri thức vượt trội, cố vấn chiến lược cho tổ chức lớn.' },
+                { level: 10, points: 140, title: 'Đỉnh phong công cụ', desc: 'Đỉnh cao tối ưu hóa, điều khiển mượt mà mọi công cụ toàn cầu như một phần cơ thể để định đoạt cuộc chơi lớn.' }
+            ],
+            ky_luat: [
+                { level: 1, points: 5, title: 'Kẻ bại trận', desc: 'Bất lực trước cám dỗ, lướt điện thoại vô thức khi vừa mở mắt và trước khi ngủ, không thói quen tốt nào quá 2 ngày.' },
+                { level: 2, points: 10, title: 'Thức tỉnh trong hỗn loạn', desc: 'Lập kế hoạch hoành tráng (To-Do List) nhưng chỉ thực hiện ngày đầu, ngày thứ hai thỏa hiệp bỏ cuộc.' },
+                { level: 3, points: 15, title: 'Chiến binh bập bõm', desc: 'Duy trì vài thói quen cơ bản nhưng phụ thuộc vào hứng thú, gặp chuyện buồn hoặc mệt mỏi hệ thống kỷ luật lập tức sụp đổ.' },
+                { level: 4, points: 25, title: 'Thợ rèn kỷ luật', desc: 'Bộ khung thói quen cố định 3-4 buổi/tuần, chủ động cài chặn phần mềm tự giới hạn bản thân (chặn YouTube trên Safari, giới hạn app).' },
+                { level: 5, points: 40, title: 'Kẻ kiểm soát cám dỗ', desc: 'Nhất quán cao, từ chối giải trí vô bổ để ở nhà cày TOEIC hoặc nghiên cứu luật, khi đứt chuỗi biết tự chấn chỉnh quay lại quỹ đạo ngay hôm sau.' },
+                { level: 6, points: 55, title: 'Khắc kỷ gia thực chiến', desc: 'Thói quen tốt thành bản năng (thức dậy sớm tập calisthenics đúng giờ bất kể thời tiết), Deep Work tập trung sâu liên tục 2-3 tiếng không chạm điện thoại.' },
+                { level: 7, points: 70, title: 'Người gác đền lý trí', desc: 'Chịu áp lực cực cao, mùa thi cử áp lực vẫn tuân thủ tuyệt đối lịch trình, cắt bỏ hoàn toàn thói quen độc hại dài hạn.' },
+                { level: 8, points: 85, title: 'Kẻ thống trị nghịch cảnh', desc: 'Bình thản trước biến động ngoại cảnh, duy trì kỷ luật đều đặn nhiều tháng liên tục không một ngày đứt xích.' },
+                { level: 9, points: 95, title: 'Kiến trúc sư thói quen', desc: 'Thiết kế điều chỉnh hoàn hảo đồng hồ sinh học và tâm lý lý trí, hình mẫu kỷ luật khiến các NPC xung quanh kinh ngạc.' },
+                { level: 10, points: 105, title: 'Đỉnh phong khắc kỷ', desc: 'Áp dụng hoàn hảo Dichotomy of Control, biến kỷ luật thành tôn giáo của riêng mình, không cám dỗ hay nghịch cảnh nào làm lung lay tinh thần.' }
+            ],
+            the_chat: [
+                { level: 1, points: 5, title: 'Thực thể suy nhược', desc: 'Không hít đất nổi 5 cái, không kéo xà nổi cái nào, Dead hang dưới 15 giây buông xà, leo 2 tầng lầu là thở dốc.' },
+                { level: 2, points: 10, title: 'Dân thường yếu ớt', desc: 'Hít đất dưới 10 cái chuẩn form, Dead hang dưới 30 giây, đau lưng mỏi vai gáy do ngồi sai tư thế dài hạn.' },
+                { level: 3, points: 15, title: 'Tân binh rèn thể', desc: 'Hít đất 10-20 cái, kéo xà đơn được 1-3 cái, Dead hang 45 giây, thể lực hồi phục chậm tập một buổi nghỉ ba buổi.' },
+                { level: 4, points: 25, title: 'Chiến binh phong độ', desc: 'Hít đất >25 cái chuẩn, Kéo xà đơn (Pull-up) 5-8 cái chuẩn form không dùng đà, Wall-sit 1 phút, ít khi thức quá 12h đêm.' },
+                { level: 5, points: 40, title: 'Khắc kỷ thể chất', desc: 'Kéo xà đơn 8-12 cái chuẩn form liên tục, Dead hang đạt mốc trên 1 phút (grip strength cực tốt), Wall-sit trên 2 phút, tràn đầy năng lượng vào buổi sáng.' },
+                { level: 6, points: 55, title: 'Quái vật Calisthenics tầm trung', desc: 'Kéo xà 12-15 cái chuẩn form thép, làm được biến thể nâng cao (L-sit Pull-up, Archer Push-up), chạy bộ liên tục 5km không nghỉ, cơ bắp săn chắc.' },
+                { level: 7, points: 70, title: 'Thực thể bứt phá', desc: 'Kéo xà đơn >15 cái chuẩn form tuyệt đối, Muscle-up từ 1-3 cái, Plank chuẩn trên 4 phút, quản trị dinh dưỡng khắt khe kiểm soát chính xác calo.' },
+                { level: 8, points: 85, title: 'Chiến binh bền bỉ', desc: 'Muscle-up >5 cái mượt mà, hít đất một tay hoặc hít chuối dựa tường, thức dậy tỉnh táo vào 5-6h sáng không cần báo thức.' },
+                { level: 9, points: 95, title: 'Bậc thầy chuyển động', desc: 'Chinh phục kỹ năng đỉnh cao (Front Lever hoặc Human Flag vài giây), sức mạnh tự nhiên tối đa, hệ miễn dịch cực mạnh không ốm vặt.' },
+                { level: 10, points: 105, title: 'Đỉnh phong thể chất', desc: 'Cơ thể đạt trạng thái hoàn hảo tuyệt đối của một cỗ máy sinh học, sự kết hợp điên rồ giữa sức mạnh bùng nổ và sức bền vô hạn.' }
+            ],
+            ngoai_giao: [
+                { level: 1, points: 5, title: 'Kẻ vô hình xã hội', desc: 'Sợ đám đông, rụt rè né tránh giao tiếp trực tiếp, nói lắp bắp không dám nhìn vào mắt đối diện, không mạng lưới quan hệ hỗ trợ.' },
+                { level: 2, points: 10, title: 'Thực thể thụ động', desc: 'Giao tiếp ở mức tối thiểu để sinh tồn, thụ động trong hội nhóm nơi làm việc không ai chú ý, chưa biết cách lắng nghe nắm tâm lý.' },
+                { level: 3, points: 15, title: 'Tân binh hòa nhập', desc: 'Trò chuyện xã giao cơ bản (Small talk), có nhóm bạn nhỏ quen thuộc nhưng gặp khó khăn khi nói trước đám đông hoặc bắt chuyện người lạ.' },
+                { level: 4, points: 25, title: 'Người kết nối cơ bản', desc: 'Giao tiếp tốt, lắng nghe chủ động, tự tự thuyết trình tập thể nhỏ, cư xử lịch sự đúng mực với cấp trên và đồng nghiệp.' },
+                { level: 5, points: 40, title: 'Nhà ngoại giao có tầm ảnh hưởng', desc: 'EQ cao, đọc vị tâm lý điều chỉnh giao tiếp phù hợp với từng đối tượng (sếp khó tính, khách hàng), bắt đầu Networking có chủ đích phục vụ công việc.' },
+                { level: 6, points: 55, title: 'Tay chơi đàm phán sắc bén', desc: 'Năng lực thuyết phục đàm phán Win - Win, giải quyết xung đột tốt, tập thể công nhận là người có uy tín (Charisma).' },
+                { level: 7, points: 70, title: 'Kẻ thu phục lòng người', desc: 'Thủ lĩnh một câu lạc bộ, lớp trưởng, hoặc nhân sự kết nối chính giữa các phòng ban, dàn xếp mâu thuẫn phức tạp nhờ uy tín cá nhân.' },
+                { level: 8, points: 85, title: 'Nhà chiến lược mạng lưới', desc: 'Mạng lưới quan hệ bao gồm nhiều nhân vật cấp cao có tầm ảnh hưởng lớn trong ngành, huy động nguồn lực lớn, chi phối ngầm quyết định tập thể.' },
+                { level: 9, points: 95, title: 'Bậc thầy thao túng bàn cờ', desc: 'Nghệ thuật đàm phán cấp cao, kiểm soát hoàn hảo cảm xúc và tâm lý đối tác, bộ não sau chiến lược mang tính sống còn của tổ chức.' },
+                { level: 10, points: 105, title: 'Đỉnh phong ngoại giao', desc: 'Quyền lực mềm tuyệt đối, uy tín cá nhân là một loại tài sản vô giá định đoạt hoặc thay đổi cục diện của một hệ thống pháp lý lớn.' }
+            ],
+            tinh_than: [
+                { level: 1, points: 5, title: 'Thực thể bất ổn', desc: 'Tâm trí bị ngoại cảnh thao túng, dễ nổi giận hoảng loạn vì chuyện nhỏ, dằn vặt quá khứ lo lắng tương lai, trốn tránh thực tại bằng cày video thâu đêm.' },
+                { level: 2, points: 10, title: 'Nạn nhân của cảm xúc', desc: 'Trồi sụt thất thường theo ngoại cảnh (vui tột độ khi khen, suy sụp khi chê), tâm trí luôn trong trạng thái bận rộn đầy tạp niệm.' },
+                { level: 3, points: 15, title: 'Người tập sự kiểm soát', desc: 'Biết kìm nén cảm xúc khi ở trong tập thể nhưng là sự chịu đựng chứ chưa phải chuyển hóa, ở một mình dễ bị quá tải (burnout).' },
+                { level: 4, points: 25, title: 'Chiến binh tỉnh thức', desc: 'Khả năng tự nhận thức (Self-awareness) tốt, biết rõ điểm mạnh yếu và các tác nhân kích hoạt giận dữ, biết dừng lại vài giây lấy bình tĩnh trước khi phản ứng.' },
+                { level: 5, points: 40, title: 'Khắc kỷ gia tập sự', desc: 'Ứng dụng hiệu quả tư duy "Dichotomy of Control", không tốn năng lượng bực dọc kẹt xe, thời tiết hay thái độ người khác, tự phục hồi nhanh sau cú sốc nhẹ.' },
+                { level: 6, points: 55, title: 'Kẻ giữ đầu lạnh', desc: 'Sự điềm tĩnh thành thói quen ổn định, căng thẳng áp lực công việc khổng lồ vẫn giữ tỉnh táo, duy trì tập trung cao độ không xao nhãng.' },
+                { level: 7, points: 70, title: 'Pháo đài tâm lý', desc: 'Bình thản đáng nể trước nghịch cảnh, bị chỉ trích gay gắt hay thất bại lớn vẫn không bị lung lay giá trị cốt lõi, loại bỏ hoàn toàn năng lượng độc hại.' },
+                { level: 8, points: 85, title: 'Bậc thầy định tâm', desc: 'Trạng thái "Vô sự" (Inner Peace) giữa tâm bão khủng hoảng, tách biệt hoàn toàn cảm xúc cá nhân ra khỏi bài toán logic để ra quyết định sinh tử.' },
+                { level: 9, points: 95, title: 'Bản thể thấu suốt', desc: 'Tự nhận thức hoàn hảo, hiểu thấu cấu trúc tâm lý mình và đối diện, không lời khen nào làm tự mãn, không lời xúc phạm nào làm tổn thương.' },
+                { level: 10, points: 105, title: 'Đỉnh phong tinh thần', desc: 'Cảnh giới tối cao của sự bất biến tựa như dòng nước, tâm trí hoàn toàn đồng nhất với lý trí tối thượng, tự do nội tâm tuyệt đối.' }
+            ]
+        };
+
+        function getRankInfo(score) { return RANK_THRESHOLDS.find(t => score >= t.min) || RANK_THRESHOLDS[RANK_THRESHOLDS.length - 1]; }
+
+        // --- INDEXEDDB ---
+        const DB_NAME = "CyberStoicArenaDB";
+        const DB_VERSION = 1;
+        let db;
+
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (e) => {
+                    let db = e.target.result;
+                    if (!db.objectStoreNames.contains('userProfile')) db.createObjectStore('userProfile', { keyPath: 'id' });
+                    if (!db.objectStoreNames.contains('habitMatrix')) db.createObjectStore('habitMatrix', { keyPath: 'id', autoIncrement: true });
+                    if (!db.objectStoreNames.contains('npcRoster')) db.createObjectStore('npcRoster', { keyPath: 'id' });
+                };
+                request.onsuccess = (e) => { db = e.target.result; resolve(); };
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        function idbGet(storeName, key = null) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(storeName, 'readonly');
+                const request = key ? tx.objectStore(storeName).get(key) : tx.objectStore(storeName).getAll();
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function idbPut(storeName, data) {
+            return new Promise((resolve, reject) => {
+                const request = db.transaction(storeName, 'readwrite').objectStore(storeName).put(data);
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function idbDelete(storeName, key) {
+            return new Promise((resolve, reject) => {
+                const request = db.transaction(storeName, 'readwrite').objectStore(storeName).delete(key);
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function migrateHabit(h) {
+            if (!h.impacts) {
+                h.impacts = {};
+                AREA_KEYS.forEach(key => h.impacts[key] = { bonus: 0, penalty: 0 });
+                if (h.area) h.impacts[h.area] = { bonus: h.bonus || 0, penalty: h.penalty || 0 };
+            }
+            if (typeof h.target_bonus === 'undefined') h.target_bonus = 7;
+            if (typeof h.target_penalty === 'undefined') h.target_penalty = 3;
+            return h;
+        }
+
+        async function checkAndSeedData() {
+            let users = await idbGet('userProfile');
+            let user = users?.find(u => u.id === 'user_main');
+            
+            if (!user) {
+                user = { id: "user_main", name: "Dương Tuấn Kiệt", points: 0, avatar: "", stats: {} };
+                AREA_KEYS.forEach(k => {
+                    user.stats[k] = { level: 1, core: CORE_DESCRIPTIONS[k][0].points, phong_do: 0 };
+                });
+                user.points = calculateUserTotalScore(user.stats);
+                await idbPut('userProfile', user);
+            } else {
+                if (!user.stats) user.stats = {};
+                let updated = false;
+                AREA_KEYS.forEach(k => {
+                    if (!user.stats[k] || !user.stats[k].level) {
+                        user.stats[k] = { level: 1, core: CORE_DESCRIPTIONS[k][0].points, phong_do: user.stats[k]?.phong_do || 0 };
+                        updated = true;
+                    }
+                });
+                if(updated) {
+                    user.points = calculateUserTotalScore(user.stats);
+                    await idbPut('userProfile', user);
+                }
+            }
+            
+            const npcs = await idbGet('npcRoster');
+            if (!npcs || npcs.length === 0) {
+                await idbPut('npcRoster', { id: "npc_1", name: "Boss Trí Tuệ", points: 850, avatar: "" });
+                await idbPut('npcRoster', { id: "npc_2", name: "Chiến Binh Kỷ Luật", points: 600, avatar: "" });
+                await idbPut('npcRoster', { id: "npc_3", name: "Tốt Thí Phong Độ", points: 400, avatar: "" });
+            }
+            
+            const habits = await idbGet('habitMatrix');
+            if (!habits || habits.length === 0) {
+                let habit1 = { 
+                    name: 'Tập Calisthenics (Pull-ups/Dead hangs)', type: 'good', streak_active: 0, streak_inactive: 0,
+                    target_bonus: 7, target_penalty: 3,
+                    impacts: { tri_tue: {bonus:0, penalty:0}, cong_cu: {bonus:0, penalty:0}, ky_luat: {bonus:5, penalty:2}, the_chat: {bonus:10, penalty:5}, ngoai_giao: {bonus:0, penalty:0}, tinh_than: {bonus:3, penalty:1} }
+                };
+                let habit2 = { 
+                    name: 'Bỏ bê luyện 100 từ vựng Tiếng Trung', type: 'bad', streak_active: 0, streak_inactive: 0,
+                    target_bonus: 7, target_penalty: 3,
+                    impacts: { tri_tue: {bonus:5, penalty:10}, cong_cu: {bonus:0, penalty:0}, ky_luat: {bonus:3, penalty:5}, the_chat: {bonus:0, penalty:0}, ngoai_giao: {bonus:0, penalty:0}, tinh_than: {bonus:0, penalty:0} }
+                };
+                await idbPut('habitMatrix', habit1);
+                await idbPut('habitMatrix', habit2);
+            }
+        }
+
+        function calculateUserTotalScore(stats) {
+            let total = 0;
+            for (let key in stats) { total += (stats[key].core + stats[key].phong_do); }
+            return total;
+        }
+
+        // --- RENDER SCREEN 1 ---
+        async function loadArenaData() {
+            const users = await idbGet('userProfile');
+            const npcs = await idbGet('npcRoster');
+            let user = users?.find(u => u.id === 'user_main');
+            if (!user) return;
+
+            let userScore = calculateUserTotalScore(user.stats);
+            const rankInfo = getRankInfo(userScore);
+            
+            document.getElementById('user-total-score').textContent = userScore;
+            const rankDisplay = document.getElementById('user-current-rank');
+            rankDisplay.textContent = rankInfo.rank;
+            rankDisplay.style.color = rankInfo.color;
+            rankDisplay.style.borderColor = rankInfo.color;
+            rankDisplay.style.textShadow = `0 0 10px ${rankInfo.color}`;
+
+            const progressBar = document.getElementById('progress-bar-fill');
+            progressBar.style.width = `${(userScore / 1000) * 100}%`;
+            progressBar.style.backgroundColor = rankInfo.color;
+            progressBar.style.boxShadow = `0 0 15px ${rankInfo.color}`;
+
+            // RENDER STATUS CORE MATRIX
+            const monitorContainer = document.getElementById('core-monitor-container');
+            if (monitorContainer) {
+                monitorContainer.innerHTML = '';
+                if (user?.stats) {
+                    AREA_KEYS.forEach(area => {
+                        const stat = user.stats[area];
+                        const cap = AREA_CAPS[area];
+                        const coreVal = stat.core || 0;
+                        const phongdoVal = stat.phong_do || 0;
+                        const totalMax = cap.core + cap.phong_do;
+
+                        const corePercent = (coreVal / totalMax) * 100;
+                        const phongdoPercent = (phongdoVal / totalMax) * 100;
+
+                        const isMax = phongdoVal >= cap.phong_do;
+                        const maxText = isMax ? ' <span style="color: var(--neon-primary); animation: maxPulse 1.5s infinite alternate;">[MAX CAP]</span>' : '';
+                        const cardClass = isMax ? 'stat-monitor-card stat-max-cap' : 'stat-monitor-card';
+                        
+                        const shortAreaName = cap.name.split(' & ')[0];
+
+                        monitorContainer.innerHTML += `
+                            <div class="${cardClass}">
+                                <div class="stat-monitor-info">
+                                    <span>${shortAreaName}${maxText}</span>
+                                    <span style="color: var(--text-dim); font-size: 10px;">Lõi: ${coreVal}/${cap.core} | P.Độ: ${phongdoVal}/${cap.phong_do}</span>
+                                </div>
+                                <div class="stat-monitor-bar">
+                                    <div class="stat-monitor-fill-core" style="width: ${corePercent}%;"></div>
+                                    <div class="stat-monitor-fill-phongdo" style="width: ${phongdoPercent}%; left: ${corePercent}%;"></div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+            }
+
+            document.querySelectorAll('.tier-dropzone').forEach(zone => zone.innerHTML = '');
+
+            let allEntities = [{ id: user.id, name: user?.name || 'User', score: userScore, isUser: true, avatar: user?.avatar }];
+            if (npcs && npcs.length > 0) {
+                npcs.forEach(n => { allEntities.push({ id: n.id, name: n?.name || 'NPC', score: n?.points || 0, isUser: false, avatar: n?.avatar }); });
+            }
+
+            allEntities.forEach(ent => {
+                let entRank = getRankInfo(ent.score);
+                let dropzone = document.getElementById(`zone-${entRank.rank.toLowerCase()}`);
+                if (!dropzone) return;
+                
+                let card = document.createElement('div');
+                card.className = `avatar-card ${ent.isUser ? 'is-user' : ''}`;
+                let shortName = ent?.name ? ent.name.split(' ').pop().substring(0, 3).toUpperCase() : '???';
+                let avatarHTML = ent?.avatar ? `<img src="${ent.avatar}" alt="avatar">` : `${shortName}`;
+
+                card.innerHTML = `
+                    <div class="avatar-img">${avatarHTML}</div>
+                    <div class="avatar-name" title="${ent.name}">${ent.name}</div>
+                    <div class="avatar-score">${ent.score}</div>
+                `;
+                dropzone.appendChild(card);
+            });
+        }
+
+        async function loadHabits() {
+            const habits = await idbGet('habitMatrix');
+            const container = document.getElementById('daily-habits-container');
+            container.innerHTML = '';
+            if (!habits || habits.length === 0) return;
+
+            habits.forEach(rawH => {
+                let h = migrateHabit(rawH);
+                let item = document.createElement('div');
+                item.className = `habit-item ${h.type}`;
+                let streakText = h.type === 'good' 
+                    ? `Thực hiện: <span class="active-streak">${h.streak_active}</span> | Bỏ lỡ: <span class="bad-streak">${h.streak_inactive}</span>`
+                    : `Vi phạm: <span class="bad-streak">${h.streak_active}</span> | Kiềm chế: <span class="active-streak">${h.streak_inactive}</span>`;
+                
+                let impactedAreas = [];
+                for(let k in h.impacts) {
+                    if(h.impacts[k].bonus > 0 || h.impacts[k].penalty > 0) impactedAreas.push(AREA_CAPS[k].name.split(' & ')[0]);
+                }
+                let multiAreaText = impactedAreas.length > 0 ? impactedAreas.join(', ') : 'Trống';
+
+                item.innerHTML = `
+                    <div class="habit-info">
+                        <div class="habit-title">${h.name}</div>
+                        <div class="habit-meta" style="margin-bottom: 3px;">Tác động: [${multiAreaText}]</div>
+                        <div class="habit-meta">${streakText}</div>
+                    </div>
+                    <input type="checkbox" class="habit-checkbox" data-id="${h.id}" data-type="${h.type}">
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // --- RENDER SCREEN 2 ---
+        async function loadManageHabits() {
+            const habits = await idbGet('habitMatrix');
+            const container = document.getElementById('manage-habits-container');
+            container.innerHTML = '';
+            if (!habits || habits.length === 0) {
+                container.innerHTML = '<div style="color: var(--text-dim); text-align: center; padding: 20px; font-style: italic;">[Hệ thống Quest trống. Hãy tạo kỷ luật mới]</div>';
+                return;
+            }
+
+            habits.forEach(rawH => {
+                let h = migrateHabit(rawH);
+                let card = document.createElement('div');
+                card.className = `quest-card ${h.type}`;
+                let typeText = h.type === 'good' ? 'TỐT' : 'XẤU';
+                
+                let strBonus = ''; let strPenalty = '';
+                for(let area in h.impacts) {
+                    let b = h.impacts[area].bonus; let p = h.impacts[area].penalty; let name = AREA_CAPS[area].name.split(' & ')[0];
+                    if(b > 0) strBonus += `[${name} +${b}] `;
+                    if(p > 0) strPenalty += `[${name} -${p}] `;
+                }
+
+                let logicText = h.type === 'good'
+                    ? `Mốc ${h.target_bonus} ngày thực hiện: <span class="text-neon-primary">${strBonus||'None'}</span><br>Mốc ${h.target_penalty} ngày lười: <span class="text-neon-danger">${strPenalty||'None'}</span>`
+                    : `Mốc ${h.target_penalty} ngày vi phạm: <span class="text-neon-danger">${strPenalty||'None'}</span><br>Mốc ${h.target_bonus} ngày kiềm chế: <span class="text-neon-primary">${strBonus||'None'}</span>`;
+                
+                let streakText = h.type === 'good' ? `Kỷ luật: ${h.streak_active} | Lười: ${h.streak_inactive}` : `Vi phạm: ${h.streak_active} | Cai: ${h.streak_inactive}`;
+
+                card.innerHTML = `
+                    <div class="quest-card-details">
+                        <h4>${h.name}</h4>
+                        <div class="quest-card-meta">Phân loại: [${typeText}]</div>
+                        <div class="quest-card-stats"><span>${logicText}</span></div>
+                        <div class="quest-card-stats" style="margin-top: 8px; color: var(--text-dim); font-weight: bold;">[TRẠNG THÁI] ${streakText}</div>
+                    </div>
+                    <button class="btn-delete" data-id="${h.id}">HỦY BỎ</button>
+                `;
+                container.appendChild(card);
+            });
+
+            document.querySelectorAll('.btn-delete').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    await idbDelete('habitMatrix', parseInt(e.target.getAttribute('data-id')));
+                    sysLog(`Đã xóa Quest khỏi CSDL.`, "warning");
+                    await loadManageHabits(); await loadHabits();
+                });
+            });
+        }
+
+        // --- RENDER SCREEN 3 (CHỈ SỐ CỐT LÕI & USER AVATAR) ---
+        async function loadCoreStats() {
+            let users = await idbGet('userProfile');
+            let user = users?.find(u => u.id === 'user_main');
+            if (!user || !user.stats) return;
+
+            const container = document.getElementById('core-stats-container');
+            container.innerHTML = '';
+
+            AREA_KEYS.forEach(area => {
+                let currentLevel = user.stats[area].level || 1;
+
+                let moduleBox = document.createElement('div');
+                moduleBox.className = 'module-box';
+                moduleBox.innerHTML = `
+                    <div class="habit-header" style="font-size: 18px; margin-bottom: 15px;">
+                        [${area.toUpperCase()}] ${AREA_CAPS[area].name}
+                    </div>
+                    <div class="level-list" id="list-${area}"></div>
+                `;
+                container.appendChild(moduleBox);
+                
+                let listContainer = moduleBox.querySelector(`#list-${area}`);
+                
+                CORE_DESCRIPTIONS[area].forEach(lvlData => {
+                    let isSelected = (currentLevel === lvlData.level);
+                    let row = document.createElement('div');
+                    row.className = `level-row ${isSelected ? 'active' : ''}`;
+                    row.onclick = () => setCoreLevel(area, lvlData.level, lvlData.points);
+                    
+                    row.innerHTML = `
+                        <div class="level-radio"></div>
+                        <div class="level-content">
+                            <div class="level-title">LV${lvlData.level} (${lvlData.points}đ) - ${lvlData.title}</div>
+                            <div class="level-desc">${lvlData.desc}</div>
+                        </div>
+                    `;
+                    listContainer.appendChild(row);
+                });
+            });
+        }
+
+        async function setCoreLevel(area, newLevel, newPoints) {
+            let users = await idbGet('userProfile');
+            let user = users?.find(u => u.id === 'user_main');
+            if(!user || !user.stats) return;
+
+            let oldLevel = user.stats[area].level || 1;
+            if(oldLevel === newLevel) return;
+
+            user.stats[area].level = newLevel;
+            user.stats[area].core = newPoints;
+            user.points = calculateUserTotalScore(user.stats);
+            
+            await idbPut('userProfile', user);
+            
+            sysLog(`CORE::EVOLUTION: Bạn đã Đột phá Cốt lõi lĩnh vực [${AREA_CAPS[area].name}] lên LEVEL ${newLevel}! Khóa cứng +${newPoints}đ vĩnh viễn.`, "success");
+            
+            await loadCoreStats();
+            await loadArenaData(); 
+        }
+
+        // --- CẬP NHẬT AVATAR CHO USER BẢN THỂ ---
+        document.getElementById('btn-update-user-avatar').addEventListener('click', async () => {
+            const fileInput = document.getElementById('user-avatar-upload');
+            if (fileInput.files.length === 0) {
+                sysLog("CẢNH BÁO: Bạn chưa chọn file ảnh nào từ thiết bị.", "warning");
+                return;
+            }
+            try {
+                const base64Avatar = await convertToBase64(fileInput.files[0]);
+                let users = await idbGet('userProfile');
+                let user = users?.find(u => u.id === 'user_main');
+                if (user) {
+                    user.avatar = base64Avatar;
+                    await idbPut('userProfile', user);
+                    sysLog("CORE::SYS_LOG: Đã cập nhật HÌNH ẢNH BẢN THỂ thành công vào hệ thống.", "success");
+                    await loadArenaData();
+                    fileInput.value = ''; // Reset input
+                }
+            } catch (error) {
+                sysLog("LỖI: Không thể xử lý dữ liệu ảnh. Vui lòng thử ảnh khác.", "danger");
+            }
+        });
+
+        // --- RENDER SCREEN 4 (QUẢN LÝ DANH SÁCH NPC) ---
+        async function loadNpcRoster() {
+            const npcs = await idbGet('npcRoster');
+            const container = document.getElementById('manage-npc-container');
+            container.innerHTML = '';
+
+            if (!npcs || npcs.length === 0) {
+                container.innerHTML = '<div style="color: var(--text-dim); text-align: center; padding: 20px; font-style: italic; width: 100%;">[Danh sách rào cản trống. Hãy thêm NPC để bắt đầu đấu trường]</div>';
+                return;
+            }
+
+            npcs.forEach(n => {
+                let card = document.createElement('div');
+                card.className = 'npc-card';
+
+                let shortName = n.name ? n.name.split(' ').pop().substring(0, 3).toUpperCase() : '???';
+                let avatarHTML = n.avatar ? `<img src="${n.avatar}" alt="avatar">` : shortName;
+
+                card.innerHTML = `
+                    <div class="npc-card-left">
+                        <div class="npc-avatar-preview">${avatarHTML}</div>
+                        <div class="npc-info">
+                            <h4>${n.name}</h4>
+                            <div class="npc-score">Điểm khóa: <span class="text-neon-primary">${n.points}đ</span></div>
+                        </div>
+                    </div>
+                    <div class="npc-card-actions">
+                        <button class="btn-edit-npc" data-id="${n.id}">SỬA</button>
+                        <button class="btn-delete-npc" data-id="${n.id}">GỠ BỎ</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Delete Event
+            document.querySelectorAll('.btn-delete-npc').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const id = e.target.getAttribute('data-id');
+                    const npc = npcs.find(n => n.id === id);
+                    const name = npc ? npc.name : "NPC";
+                    await idbDelete('npcRoster', id);
+                    sysLog(`CORE::SYS_LOG: Đã gỡ bỏ rào cản [${name}] khỏi hệ thống.`, "warning");
+                    
+                    if (window.editingNpcId === id) {
+                        resetNpcForm();
+                    }
+                    
+                    await loadNpcRoster();
+                    await loadArenaData();
+                });
+            });
+
+            // Edit Event
+            document.querySelectorAll('.btn-edit-npc').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const id = e.target.getAttribute('data-id');
+                    await editNPC(id);
+                });
+            });
+        }
+
+        async function editNPC(id) {
+            const npcs = await idbGet('npcRoster');
+            const npc = npcs.find(n => n.id === id);
+            if (!npc) return;
+
+            document.getElementById('npc-name').value = npc.name || '';
+            document.getElementById('npc-score').value = npc.points || 0;
+            document.getElementById('npc-avatar-upload').value = ''; // Reset file input when editing
+
+            window.editingNpcId = id;
+            document.getElementById('btn-add-npc').textContent = 'CẬP NHẬT NPC';
+            sysLog(`Đang trong chế độ chỉnh sửa NPC: [${npc.name}] (Hãy chọn lại ảnh nếu muốn đổi mới)`, "warning");
+            
+            document.getElementById('screen-npc').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function resetNpcForm() {
+            document.getElementById('npc-name').value = '';
+            document.getElementById('npc-score').value = '';
+            document.getElementById('npc-avatar-upload').value = '';
+            window.editingNpcId = null;
+            document.getElementById('btn-add-npc').textContent = 'KHÓA VỊ TRÍ NPC';
+        }
+
+        // --- SCREEN 4 EVENTS: THÊM / CẬP NHẬT NPC (CÓ BASE64) ---
+        document.getElementById('btn-add-npc').addEventListener('click', async () => {
+            const nameInput = document.getElementById('npc-name');
+            const scoreInput = document.getElementById('npc-score');
+            const avatarInput = document.getElementById('npc-avatar-upload');
+
+            const name = nameInput.value.trim();
+            const score = parseInt(scoreInput.value) || 0;
+
+            if (!name) { sysLog("LỖI: Tên Đấu Thủ/Bạn bè không được để trống.", "danger"); return; }
+            if (score < 0 || score > 1000) { sysLog("LỖI: Điểm số khóa cứng phải nằm trong khoảng 0 đến 1000.", "danger"); return; }
+
+            // Giữ lại ảnh cũ nếu đang edit mà không chọn file mới
+            let finalAvatar = "";
+            if (window.editingNpcId) {
+                const npcs = await idbGet('npcRoster');
+                const currentNpc = npcs.find(n => n.id === window.editingNpcId);
+                if (currentNpc) finalAvatar = currentNpc.avatar || "";
+            }
+
+            // Đọc Base64 nếu có file mới được tải lên
+            if (avatarInput.files.length > 0) {
+                try {
+                    finalAvatar = await convertToBase64(avatarInput.files[0]);
+                } catch (error) {
+                    sysLog("LỖI: Quá trình chuyển đổi ảnh thất bại.", "danger");
+                    return;
+                }
+            }
+
+            if (window.editingNpcId) {
+                const updatedNpc = {
+                    id: window.editingNpcId,
+                    name: name,
+                    points: score,
+                    avatar: finalAvatar
+                };
+                await idbPut('npcRoster', updatedNpc);
+                sysLog(`CORE::SYS_LOG: Đã cập nhật thông tin của NPC [${name}] vĩnh viễn vào CSDL.`, "success");
+            } else {
+                const newNpc = { 
+                    id: 'npc_' + Date.now(), 
+                    name: name, 
+                    points: score, 
+                    avatar: finalAvatar 
+                };
+                await idbPut('npcRoster', newNpc);
+                sysLog(`CORE::SYS_LOG: Đã khóa vị trí của [${name}] ở mốc ${score}đ thành công.`, "success");
+            }
+
+            resetNpcForm();
+            await loadNpcRoster();
+            await loadArenaData();
+        });
+
+
+        // --- SCREEN 2 EVENTS: THÊM QUEST & UI ĐỘNG ---
+        const questTypeSelect = document.getElementById('quest-type');
+        const colHead1 = document.getElementById('col-head-1'); 
+        const colHead2 = document.getElementById('col-head-2');
+        const lblTargetBonus = document.getElementById('lbl-target-bonus');
+        const lblTargetPenalty = document.getElementById('lbl-target-penalty');
+        const inputTargetBonus = document.getElementById('streak-target-bonus');
+        const inputTargetPenalty = document.getElementById('streak-target-penalty');
+
+        function updateMatrixHeaders() {
+            let tType = questTypeSelect.value;
+            let tBonus = inputTargetBonus.value || 7;
+            let tPenalty = inputTargetPenalty.value || 3;
+            if (tType === 'good') {
+                colHead1.textContent = `Thưởng Chuỗi (${tBonus} ngày) [+]`;
+                colHead1.className = "h-val1 text-neon-primary";
+                colHead2.textContent = `Phạt Bỏ Lỡ (${tPenalty} ngày) [-]`;
+                colHead2.className = "h-val2 text-neon-danger";
+                lblTargetBonus.textContent = "Số ngày liên tiếp thực hiện để THƯỞNG";
+                lblTargetPenalty.textContent = "Số ngày liên tiếp lười để PHẠT";
+            } else {
+                colHead1.textContent = `Phạt Vi Phạm (${tPenalty} ngày) [-]`;
+                colHead1.className = "h-val1 text-neon-danger";
+                colHead2.textContent = `Thưởng Cai Nghiện (${tBonus} ngày) [+]`;
+                colHead2.className = "h-val2 text-neon-primary";
+                lblTargetBonus.textContent = "Số ngày liên tiếp kiềm chế để THƯỞNG";
+                lblTargetPenalty.textContent = "Số ngày liên tiếp vi phạm để PHẠT";
+            }
+        }
+
+        questTypeSelect.addEventListener('change', updateMatrixHeaders);
+        inputTargetBonus.addEventListener('input', updateMatrixHeaders);
+        inputTargetPenalty.addEventListener('input', updateMatrixHeaders);
+
+        document.getElementById('btn-add-quest').addEventListener('click', async () => {
+            const nameInput = document.getElementById('quest-name');
+            const name = nameInput.value.trim();
+            const type = document.getElementById('quest-type').value;
+            const target_bonus = parseInt(document.getElementById('streak-target-bonus').value) || 7;
+            const target_penalty = parseInt(document.getElementById('streak-target-penalty').value) || 3;
+
+            if (!name) { sysLog("LỖI: Tên Quest không được để trống.", "danger"); return; }
+            if (target_bonus < 1 || target_penalty < 1) { sysLog("LỖI: Số ngày thiết lập chuỗi không hợp lệ.", "danger"); return; }
+
+            let impacts = {};
+            document.querySelectorAll('.matrix-row').forEach(row => {
+                let area = row.getAttribute('data-area');
+                let v1 = parseInt(row.querySelector('.val-1').value) || 0;
+                let v2 = parseInt(row.querySelector('.val-2').value) || 0;
+                if (type === 'good') impacts[area] = { bonus: v1, penalty: v2 };
+                else impacts[area] = { penalty: v1, bonus: v2 };
+            });
+
+            await idbPut('habitMatrix', { name, type, impacts, streak_active: 0, streak_inactive: 0, target_bonus, target_penalty });
+            sysLog(`Đã tạo Quest Ma Trận: [${name}] vào CSDL.`, "success");
+            
+            nameInput.value = ''; 
+            document.querySelectorAll('.matrix-row input').forEach(inp => inp.value = '0');
+            document.getElementById('streak-target-bonus').value = '7';
+            document.getElementById('streak-target-penalty').value = '3';
+            updateMatrixHeaders();
+            
+            await loadManageHabits(); await loadHabits();
+        });
+
+        // --- STREAK ALGORITHM (BƯỚC SANG NGÀY MỚI) ---
+        document.getElementById('btn-next-day').addEventListener('click', async () => {
+            sysLog("Đang chạy thuật toán quét ma trận đa chiều (Dynamic Streak)...", "warning");
+            const checkboxes = document.querySelectorAll('.habit-checkbox');
+            const habits = await idbGet('habitMatrix');
+            let users = await idbGet('userProfile');
+            let user = users?.find(u => u.id === 'user_main');
+
+            if (!user || !user.stats) return;
+            let needUpdateProfile = false;
+
+            for (let cb of checkboxes) {
+                let id = parseInt(cb.getAttribute('data-id'));
+                let isChecked = cb.checked;
+                let rawH = habits.find(h => h.id === id);
+                if(!rawH) continue;
+                
+                let habit = migrateHabit(rawH);
+                let tb = habit.target_bonus || 7;
+                let tp = habit.target_penalty || 3;
+
+                if (habit.type === 'good') {
+                    if (isChecked) {
+                        habit.streak_active += 1; habit.streak_inactive = 0;
+                        if (habit.streak_active > 0 && habit.streak_active % tb === 0) {
+                            let logs = [];
+                            for(let area in habit.impacts) {
+                                let b = habit.impacts[area].bonus;
+                                if(b > 0) { user.stats[area].phong_do += b; logs.push(`[${AREA_CAPS[area].name.split(' & ')[0]} +${b}]`); needUpdateProfile = true; }
+                            }
+                            if(logs.length > 0) sysLog(`CORE::ALERT: Thưởng chuỗi ${tb} ngày [${habit.name}] -> ${logs.join(' ')}`, "success");
+                        }
+                    } else {
+                        habit.streak_inactive += 1; habit.streak_active = 0;
+                        if (habit.streak_inactive > 0 && habit.streak_inactive % tp === 0) {
+                            let logs = [];
+                            for(let area in habit.impacts) {
+                                let p = habit.impacts[area].penalty;
+                                if(p > 0) { user.stats[area].phong_do -= p; logs.push(`[${AREA_CAPS[area].name.split(' & ')[0]} -${p}]`); needUpdateProfile = true; }
+                            }
+                            if(logs.length > 0) sysLog(`CORE::WARN: Phạt bỏ lỡ ${tp} ngày [${habit.name}] -> ${logs.join(' ')}`, "danger");
+                        }
+                    }
+                } else if (habit.type === 'bad') {
+                    if (isChecked) { 
+                        habit.streak_active += 1; habit.streak_inactive = 0;
+                        if (habit.streak_active > 0 && habit.streak_active % tp === 0) {
+                            let logs = [];
+                            for(let area in habit.impacts) {
+                                let p = habit.impacts[area].penalty;
+                                if(p > 0) { user.stats[area].phong_do -= p; logs.push(`[${AREA_CAPS[area].name.split(' & ')[0]} -${p}]`); needUpdateProfile = true; }
+                            }
+                            if(logs.length > 0) sysLog(`CORE::WARN: Phạt vi phạm ${tp} lần [${habit.name}] -> ${logs.join(' ')}`, "danger");
+                        }
+                    } else { 
+                        habit.streak_inactive += 1; habit.streak_active = 0;
+                        if (habit.streak_inactive > 0 && habit.streak_inactive % tb === 0) {
+                            let logs = [];
+                            for(let area in habit.impacts) {
+                                let b = habit.impacts[area].bonus;
+                                if(b > 0) { user.stats[area].phong_do += b; logs.push(`[${AREA_CAPS[area].name.split(' & ')[0]} +${b}]`); needUpdateProfile = true; }
+                            }
+                            if(logs.length > 0) sysLog(`CORE::ALERT: Thưởng cai nghiện ${tb} ngày [${habit.name}] -> ${logs.join(' ')}`, "success");
+                        }
+                    }
+                }
+                await idbPut('habitMatrix', habit); 
+                cb.checked = false;
+            }
+
+            if (needUpdateProfile) {
+                AREA_KEYS.forEach(area => {
+                    let capInfo = AREA_CAPS[area];
+                    if (user.stats[area].phong_do > capInfo.phong_do) { user.stats[area].phong_do = capInfo.phong_do; sysLog(`SYSTEM: ${capInfo.name} đã chạm Trần Phong Độ (${capInfo.phong_do}đ).`, "info"); }
+                    if (user.stats[area].phong_do < 0) { user.stats[area].phong_do = 0; }
+                });
+                user.points = calculateUserTotalScore(user.stats);
+                await idbPut('userProfile', user);
+                sysLog("Cập nhật lại Điểm Tổng và Rank thành công.", "success");
+            } else {
+                sysLog("Tiến trình ghi nhận hoàn tất. Chưa kích hoạt mốc biến động nào.", "info");
+            }
+
+            await loadArenaData(); await loadHabits(); await loadManageHabits();
+        });
+
+        // --- BOOTSTRAP ---
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                await initDB(); 
+                await checkAndSeedData(); 
+                await loadArenaData();
+                await loadHabits();
+                await loadManageHabits();
+                await loadCoreStats();
+                await loadNpcRoster();
+                sysLog("Hệ thống The Arena đã sẵn sàng hoạt động.", "success");
+                
+                updateMatrixHeaders();
+            } catch (err) {
+                sysLog(`LỖI HỆ THỐNG: ${err.message || err}`, "danger");
+            }
+        });
+
+    </script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('Service Worker đã đăng ký thành công!'))
+        .catch(err => console.log('Lỗi đăng ký Service Worker:', err));
+    });
+  }
+</script>
+</body>
+</html>
