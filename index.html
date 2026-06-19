@@ -437,9 +437,16 @@
         <section id="screen-arena" class="screen active">
             <div class="module-box status-bar">
                 <div class="status-header">
-                    <div>
-                        <div style="font-size: 12px; color: var(--text-dim); letter-spacing: 1px;">TỔNG ĐIỂM (TOTAL SCORE)</div>
-                        <div class="score-display" id="user-total-score">ĐANG TẢI...</div>
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <div class="user-name-container" style="display: flex; align-items: center; gap: 8px;">
+                            <h3 id="display-user-name" style="margin: 0; color: var(--neon-primary); text-shadow: 0 0 5px var(--neon-primary); font-size: 16px;">ĐANG TẢI...</h3>
+                            <button id="edit-name-btn" style="background: transparent; border: none; color: var(--text-main); cursor: pointer; font-size: 14px; padding: 0;">✏️</button>
+                            <input type="text" id="edit-user-name-input" style="display: none; background: #0d0d16; border: 1px solid var(--neon-primary); color: var(--text-main); padding: 4px 8px; font-size: 14px; width: 150px; box-shadow: 0 0 5px var(--neon-primary); font-weight: bold; outline: none;">
+                        </div>
+                        <div>
+                            <div style="font-size: 12px; color: var(--text-dim); letter-spacing: 1px;">TỔNG ĐIỂM (TOTAL SCORE)</div>
+                            <div class="score-display" id="user-total-score">ĐANG TẢI...</div>
+                        </div>
                     </div>
                     <div class="rank-display" id="user-current-rank" style="color: var(--text-dim); border-color: var(--text-dim);">?</div>
                 </div>
@@ -824,6 +831,10 @@
             const npcs = await idbGet('npcRoster');
             let user = users?.find(u => u.id === 'user_main');
             if (!user) return;
+
+            // Cập nhật tên hiển thị
+            const displayUserName = document.getElementById('display-user-name');
+            if (displayUserName) displayUserName.textContent = user.name || 'User';
 
             let userScore = calculateUserTotalScore(user.stats);
             const rankInfo = getRankInfo(userScore);
@@ -1361,6 +1372,48 @@
 
             await loadArenaData(); await loadHabits(); await loadManageHabits();
         });
+
+        // --- SCREEN 1 EVENTS: ĐỔI TÊN NGƯỜI DÙNG ---
+        const editNameBtn = document.getElementById('edit-name-btn');
+        const displayUserName = document.getElementById('display-user-name');
+        const editNameInput = document.getElementById('edit-user-name-input');
+
+        if (editNameBtn && displayUserName && editNameInput) {
+            editNameBtn.addEventListener('click', () => {
+                displayUserName.style.display = 'none';
+                editNameBtn.style.display = 'none';
+                editNameInput.style.display = 'block';
+                editNameInput.value = displayUserName.textContent;
+                editNameInput.focus();
+            });
+
+            const saveName = async () => {
+                const newName = editNameInput.value.trim();
+                if (newName && newName !== displayUserName.textContent) {
+                    let users = await idbGet('userProfile'); 
+                    let user = users?.find(u => u.id === 'user_main');
+                    if (user) {
+                        user.name = newName;
+                        await idbPut('userProfile', user);
+                        sysLog(`CORE::SYS_LOG: Đã cập nhật định danh bản thể thành [${newName}].`, "success");
+                    }
+                    displayUserName.textContent = newName;
+                }
+                
+                editNameInput.style.display = 'none';
+                displayUserName.style.display = 'block';
+                editNameBtn.style.display = 'block';
+                
+                await loadArenaData(); 
+            };
+
+            editNameInput.addEventListener('blur', saveName);
+            editNameInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    editNameInput.blur();
+                }
+            });
+        }
 
         // --- BOOTSTRAP ---
         window.addEventListener('DOMContentLoaded', async () => {
